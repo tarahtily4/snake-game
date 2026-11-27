@@ -126,6 +126,12 @@ class SnakeTest {
         assertThrows(IllegalArgumentException.class, () -> snake.grow(-1));
     }
 
+    @Test
+    void constructor_rejectsNullDirection() {
+        assertThrows(NullPointerException.class,
+                () -> new Snake(new Position(5, 5), null, 1));
+    }
+
     // ---------------------------------------------------------------- turning
 
     @Test

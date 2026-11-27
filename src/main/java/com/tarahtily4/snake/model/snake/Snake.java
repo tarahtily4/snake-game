@@ -6,6 +6,7 @@ import com.tarahtily4.snake.model.geometry.Position;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The snake: an ordered chain of cells with a movement direction.
@@ -32,7 +33,7 @@ public final class Snake {
             throw new IllegalArgumentException("Snake length must be at least 1, got " + length);
         }
 
-        this.direction = direction;
+        this.direction = Objects.requireNonNull(direction, "direction must not be null");
         this.lastMoveDirection = direction;
 
         Position segment = head;
