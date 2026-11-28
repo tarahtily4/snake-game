@@ -1,6 +1,8 @@
 package com.tarahtily4.snake;
 
 import com.tarahtily4.snake.game.GameSession;
+import com.tarahtily4.snake.game.scoring.PhasedScoringPolicy;
+import com.tarahtily4.snake.game.speed.LinearSpeedPolicy;
 import com.tarahtily4.snake.model.entity.Food;
 import com.tarahtily4.snake.model.geometry.Direction;
 import com.tarahtily4.snake.model.geometry.Position;
@@ -59,10 +61,12 @@ public class Main extends Application {
         board.add(new Food(new Position(10, 10), 0, 100, 1));
         board.add(new Food(new Position(15, 5), 0, 100, 1));
         board.add(new Food(new Position(25, 15), 0, 100, 1));
+        board.add(new Food(new Position(25, 19), 0, 100, 1));
+        board.add(new Food(new Position(25, 14), 0, 100, 1));
 
         Snake snake = new Snake(level.snakeStart(), level.startDirection(), START_LENGTH);
 
-        return new GameSession(board, snake);
+        return new GameSession(board, snake, new PhasedScoringPolicy(), new LinearSpeedPolicy(200, 60, 30));
 
     }
 

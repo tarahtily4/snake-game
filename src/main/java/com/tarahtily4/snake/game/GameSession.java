@@ -1,5 +1,8 @@
 package com.tarahtily4.snake.game;
 
+import com.tarahtily4.snake.game.scoring.Reward;
+import com.tarahtily4.snake.game.scoring.ScoringPolicy;
+import com.tarahtily4.snake.game.speed.SpeedPolicy;
 import com.tarahtily4.snake.model.entity.GameObject;
 import com.tarahtily4.snake.model.entity.Pickup;
 import com.tarahtily4.snake.model.entity.Portal;
@@ -20,11 +23,16 @@ public final class GameSession {
     private final InputBuffer input = new InputBuffer();
     private GameStatus status = GameStatus.RUNNING;
     private int score;
+    private final ScoringPolicy scoring;
+    private final SpeedPolicy speed;
+    private int foodEaten;
 
-    public GameSession(Board board, Snake snake) {
+    public GameSession(Board board, Snake snake, ScoringPolicy scoring, SpeedPolicy speed) {
 
         this.board = Objects.requireNonNull(board, "board must not be null");
         this.snake = Objects.requireNonNull(snake, "snake must not be null");
+        this.scoring = Objects.requireNonNull(scoring, "scoring must not be null");
+        this.speed = Objects.requireNonNull(speed, "speed must not be null");
 
     }
 
@@ -91,10 +99,16 @@ public final class GameSession {
 
     }
 
+    public int tickIntervalMs() {
+        return speed.tickIntervalMs(foodEaten);
+    }
+
     private void eat(Pickup pickup) {
 
-        score += pickup.basePoints();
-        snake.grow(pickup.growth());
+        Reward reward = scoring.rewardFor(pickup, clock.nowMs());
+        score += reward.points();
+        snake.grow(reward.growth());
+        foodEaten++;
         board.remove(pickup.position());
 
     }

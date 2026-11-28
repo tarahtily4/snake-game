@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 /** Connects a game with the window: passes time and key presses to it and redraws it. */
 public final class GameLoop extends AnimationTimer {
 
-    private static final long TICK_MS = 150;
+    //private static final long TICK_MS = 150;
     private static final long MAX_FRAME_MS = 250;
     private static final long NANOS_IN_MS = 1_000_000;
 
@@ -68,9 +68,10 @@ public final class GameLoop extends AnimationTimer {
         session.clock().advance(deltaMs);
         accumulatedMs += deltaMs;
 
-        while (accumulatedMs >= TICK_MS) {
+        while (accumulatedMs >= session.tickIntervalMs()) {
+            int interval = session.tickIntervalMs();
             session.tick();
-            accumulatedMs -= TICK_MS;
+            accumulatedMs -= interval;
         }
 
     }
