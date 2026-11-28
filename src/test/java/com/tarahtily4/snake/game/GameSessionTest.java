@@ -1,6 +1,7 @@
 package com.tarahtily4.snake.game;
 
 import com.tarahtily4.snake.game.scoring.PhasedScoringPolicy;
+import com.tarahtily4.snake.game.spawn.FoodSpawner;
 import com.tarahtily4.snake.game.speed.LinearSpeedPolicy;
 import com.tarahtily4.snake.model.entity.Food;
 import com.tarahtily4.snake.model.entity.Portal;
@@ -10,6 +11,8 @@ import com.tarahtily4.snake.model.geometry.Position;
 import com.tarahtily4.snake.model.map.Board;
 import com.tarahtily4.snake.model.snake.Snake;
 import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -21,7 +24,8 @@ class GameSessionTest {
     // The head is at (5,5), the body goes to the left, the snake is heading right.
     private GameSession newSession(int length) {
         Snake snake = new Snake(new Position(5, 5), Direction.RIGHT, length);
-        return new GameSession(board, snake, new PhasedScoringPolicy(), new LinearSpeedPolicy(200, 60, 5));
+        return new GameSession(board, snake, new PhasedScoringPolicy(),
+                new LinearSpeedPolicy(200, 60, 5), new FoodSpawner(new Random(1)));
     }
 
     @Test
@@ -157,5 +161,15 @@ class GameSessionTest {
         session.tick();
 
         assertEquals(195, session.tickIntervalMs());
+    }
+
+    @Test
+    void tick_eatenFoodIsReplacedByANewOne() {
+        board.add(new Food(new Position(6, 5), 0, 100, 1));
+        GameSession session = newSession(3);
+
+        session.tick();
+
+        assertEquals(1, board.objects().size());
     }
 }

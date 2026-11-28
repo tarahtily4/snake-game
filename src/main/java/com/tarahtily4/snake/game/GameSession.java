@@ -11,6 +11,8 @@ import com.tarahtily4.snake.model.geometry.Direction;
 import com.tarahtily4.snake.model.geometry.Position;
 import com.tarahtily4.snake.model.map.Board;
 import com.tarahtily4.snake.model.snake.Snake;
+import com.tarahtily4.snake.game.spawn.FoodSpawner;
+import com.tarahtily4.snake.model.entity.Food;
 
 import java.util.Objects;
 
@@ -26,13 +28,15 @@ public final class GameSession {
     private final ScoringPolicy scoring;
     private final SpeedPolicy speed;
     private int foodEaten;
+    private final FoodSpawner spawner;
 
-    public GameSession(Board board, Snake snake, ScoringPolicy scoring, SpeedPolicy speed) {
+    public GameSession(Board board, Snake snake, ScoringPolicy scoring, SpeedPolicy speed, FoodSpawner spawner) {
 
         this.board = Objects.requireNonNull(board, "board must not be null");
         this.snake = Objects.requireNonNull(snake, "snake must not be null");
         this.scoring = Objects.requireNonNull(scoring, "scoring must not be null");
         this.speed = Objects.requireNonNull(speed, "speed must not be null");
+        this.spawner = Objects.requireNonNull(spawner, "spawner must not be null");
 
     }
 
@@ -92,6 +96,10 @@ public final class GameSession {
         }
 
         snake.move(next);
+
+        if (target instanceof Food) {
+            spawner.spawnFood(board, snake.segments(), clock.nowMs());
+        }
 
         if (target instanceof Portal) {
             status = GameStatus.LEVEL_COMPLETE;

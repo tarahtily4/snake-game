@@ -2,6 +2,7 @@ package com.tarahtily4.snake;
 
 import com.tarahtily4.snake.game.GameSession;
 import com.tarahtily4.snake.game.scoring.PhasedScoringPolicy;
+import com.tarahtily4.snake.game.spawn.FoodSpawner;
 import com.tarahtily4.snake.game.speed.LinearSpeedPolicy;
 import com.tarahtily4.snake.model.entity.Food;
 import com.tarahtily4.snake.model.geometry.Direction;
@@ -17,6 +18,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+import java.util.Random;
 import java.util.Set;
 
 public class Main extends Application {
@@ -55,19 +57,15 @@ public class Main extends Application {
 
     private GameSession newSession() {
 
-        Board board = level.createBoard();
-
         // Temporary food, until FoodSpawner appears.
-        board.add(new Food(new Position(10, 10), 0, 100, 1));
-        board.add(new Food(new Position(15, 5), 0, 100, 1));
-        board.add(new Food(new Position(25, 15), 0, 100, 1));
-        board.add(new Food(new Position(25, 19), 0, 100, 1));
-        board.add(new Food(new Position(25, 14), 0, 100, 1));
-
+        Board board = level.createBoard();
         Snake snake = new Snake(level.snakeStart(), level.startDirection(), START_LENGTH);
 
-        return new GameSession(board, snake, new PhasedScoringPolicy(), new LinearSpeedPolicy(200, 60, 30));
+        FoodSpawner spawner = new FoodSpawner(new Random());
+        spawner.spawnFood(board, snake.segments(), 0);   // the first food
 
+        return new GameSession(board, snake, new PhasedScoringPolicy(),
+                new LinearSpeedPolicy(200, 60, 5), spawner);
     }
 
 }
