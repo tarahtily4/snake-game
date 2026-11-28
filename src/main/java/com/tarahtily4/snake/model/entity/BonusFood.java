@@ -28,4 +28,8 @@ public final class BonusFood extends Pickup {
         return remainingMs(nowMs) == 0;
     }
 
+    public long lifetimeMs() {
+        return lifetimeMs;
+    }
+
 }
