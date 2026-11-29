@@ -12,10 +12,12 @@ import com.tarahtily4.snake.model.map.Level;
 import com.tarahtily4.snake.model.snake.Snake;
 import com.tarahtily4.snake.ui.GameLoop;
 import com.tarahtily4.snake.ui.render.BoardRenderer;
+import com.tarahtily4.snake.ui.render.HudRenderer;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.util.Random;
@@ -25,6 +27,7 @@ public class Main extends Application {
 
     private static final int CELL_SIZE = 24;
     private static final int START_LENGTH = 3;
+    private static final int HUD_HEIGHT = 32;
 
     // A temporary level, until levels are loaded from files.
     private final Level level = new Level("Test", 30, 20,
@@ -39,11 +42,16 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) {
 
-        Canvas canvas = new Canvas(level.width() * CELL_SIZE, level.height() * CELL_SIZE);
-        BoardRenderer renderer = new BoardRenderer(canvas.getGraphicsContext2D(), CELL_SIZE);
-        GameLoop loop = new GameLoop(this::newSession, renderer);
+        double fieldWidth = level.width() * CELL_SIZE;
 
-        Scene scene = new Scene(new StackPane(canvas));
+        Canvas hudCanvas = new Canvas(fieldWidth, HUD_HEIGHT);
+        Canvas fieldCanvas = new Canvas(fieldWidth, level.height() * CELL_SIZE);
+
+        BoardRenderer renderer = new BoardRenderer(fieldCanvas.getGraphicsContext2D(), CELL_SIZE);
+        HudRenderer hud = new HudRenderer(hudCanvas.getGraphicsContext2D(), fieldWidth, HUD_HEIGHT);
+        GameLoop loop = new GameLoop(this::newSession, renderer, hud);
+
+        Scene scene = new Scene(new VBox(hudCanvas, fieldCanvas));
         scene.setOnKeyPressed(event -> loop.handleKey(event.getCode()));
 
         stage.setTitle("Snake");

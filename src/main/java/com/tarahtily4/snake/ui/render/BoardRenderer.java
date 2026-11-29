@@ -8,11 +8,8 @@ import com.tarahtily4.snake.model.entity.GameObject;
 import com.tarahtily4.snake.model.entity.Portal;
 import com.tarahtily4.snake.model.entity.Wall;
 import com.tarahtily4.snake.model.geometry.Position;
-import javafx.geometry.VPos;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.TextAlignment;
 
 /** Draws the current state of a game. It only reads the game and never changes it. */
 public final class BoardRenderer {
@@ -38,7 +35,6 @@ public final class BoardRenderer {
         }
 
         drawSnake(session);
-        drawText(session, width, height);
 
     }
 
@@ -63,32 +59,6 @@ public final class BoardRenderer {
         }
 
         fillCell(session.snake().head(), Color.LIGHTGREEN);
-
-    }
-
-    private void drawText(GameSession session, double width, double height) {
-
-        graphics.setFill(Color.WHITE);
-        graphics.setFont(Font.font(18));
-        graphics.setTextBaseline(VPos.CENTER);
-
-        graphics.setTextAlign(TextAlignment.LEFT);
-        graphics.fillText("Score: " + session.score(), 8, 14);
-
-        String message = null;
-
-        if (session.status() == GameStatus.DEAD) {
-            message = "Game over. Press R to restart";
-        } else if (session.status() == GameStatus.LEVEL_COMPLETE) {
-            message = "Level complete. Press R to restart";
-        } else if (session.clock().isPaused()) {
-            message = "Paused";
-        }
-
-        if (message != null) {
-            graphics.setTextAlign(TextAlignment.CENTER);
-            graphics.fillText(message, width / 2, height / 2);
-        }
 
     }
 

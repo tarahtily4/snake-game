@@ -4,6 +4,7 @@ import com.tarahtily4.snake.game.GameSession;
 import com.tarahtily4.snake.game.GameStatus;
 import com.tarahtily4.snake.model.geometry.Direction;
 import com.tarahtily4.snake.ui.render.BoardRenderer;
+import com.tarahtily4.snake.ui.render.HudRenderer;
 import javafx.animation.AnimationTimer;
 import javafx.scene.input.KeyCode;
 
@@ -22,13 +23,14 @@ public final class GameLoop extends AnimationTimer {
     private GameSession session;
     private long lastFrameNanos;
     private long accumulatedMs;
+    private final HudRenderer hud;
 
-    public GameLoop(Supplier<GameSession> sessionFactory, BoardRenderer renderer) {
+    public GameLoop(Supplier<GameSession> sessionFactory, BoardRenderer renderer, HudRenderer hud) {
         this.sessionFactory = sessionFactory;
         this.renderer = renderer;
+        this.hud = hud;
         this.session = sessionFactory.get();
     }
-
     /** Called by JavaFX on every frame; {@code now} is in nanoseconds. */
     @Override
     public void handle(long now) {
@@ -42,6 +44,7 @@ public final class GameLoop extends AnimationTimer {
 
         update(Math.min(deltaMs, MAX_FRAME_MS));
         renderer.draw(session);
+        hud.draw(session);
 
     }
 
