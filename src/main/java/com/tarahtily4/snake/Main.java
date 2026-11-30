@@ -19,13 +19,14 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import com.tarahtily4.snake.ui.assets.SpriteStore;
 
 import java.util.Random;
 import java.util.Set;
 
 public class Main extends Application {
 
-    private static final int CELL_SIZE = 24;
+    private static final int CELL_SIZE = 32;
     private static final int START_LENGTH = 3;
     private static final int HUD_HEIGHT = 32;
 
@@ -47,7 +48,8 @@ public class Main extends Application {
         Canvas hudCanvas = new Canvas(fieldWidth, HUD_HEIGHT);
         Canvas fieldCanvas = new Canvas(fieldWidth, level.height() * CELL_SIZE);
 
-        BoardRenderer renderer = new BoardRenderer(fieldCanvas.getGraphicsContext2D(), CELL_SIZE);
+        SpriteStore sprites = new SpriteStore(CELL_SIZE);
+        BoardRenderer renderer = new BoardRenderer(fieldCanvas.getGraphicsContext2D(), CELL_SIZE, sprites);
         HudRenderer hud = new HudRenderer(hudCanvas.getGraphicsContext2D(), fieldWidth, HUD_HEIGHT);
         GameLoop loop = new GameLoop(this::newSession, renderer, hud);
 

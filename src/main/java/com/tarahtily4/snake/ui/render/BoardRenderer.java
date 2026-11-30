@@ -1,77 +1,94 @@
 package com.tarahtily4.snake.ui.render;
 
 import com.tarahtily4.snake.game.GameSession;
-import com.tarahtily4.snake.game.GameStatus;
 import com.tarahtily4.snake.model.entity.BonusFood;
 import com.tarahtily4.snake.model.entity.Food;
 import com.tarahtily4.snake.model.entity.GameObject;
 import com.tarahtily4.snake.model.entity.Portal;
 import com.tarahtily4.snake.model.entity.Wall;
 import com.tarahtily4.snake.model.geometry.Position;
+import com.tarahtily4.snake.model.map.Board;
+import com.tarahtily4.snake.ui.assets.Sprite;
+import com.tarahtily4.snake.ui.assets.SpriteStore;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
+
+import java.util.List;
 
 /** Draws the current state of a game. It only reads the game and never changes it. */
 public final class BoardRenderer {
 
     private final GraphicsContext graphics;
     private final int cellSize;
+    private final SpriteStore sprites;
+    private final SnakeSpriteSelector selector = new SnakeSpriteSelector();
 
-    public BoardRenderer(GraphicsContext graphics, int cellSize) {
+    public BoardRenderer(GraphicsContext graphics, int cellSize, SpriteStore sprites) {
         this.graphics = graphics;
         this.cellSize = cellSize;
+        this.sprites = sprites;
     }
 
     public void draw(GameSession session) {
 
-        double width = session.board().width() * cellSize;
-        double height = session.board().height() * cellSize;
-
-        graphics.setFill(Color.BLACK);
-        graphics.fillRect(0, 0, width, height);
+        drawBackground(session.board());
 
         for (GameObject object : session.board().objects()) {
-            drawObject(object);
+            drawSprite(spriteFor(object), object.position(), 0);
         }
 
         drawSnake(session);
 
     }
 
-    private void drawObject(GameObject object) {
+    private void drawBackground(Board board) {
+
+        for (int y = 0; y < board.height(); y++) {
+            for (int x = 0; x < board.width(); x++) {
+                drawSprite(Sprite.EMPTY, new Position(x, y), 0);
+            }
+        }
+
+    }
+
+    private Sprite spriteFor(GameObject object) {
 
         if (object instanceof Wall) {
-            fillCell(object.position(), Color.GRAY);
+            return Sprite.WALL;
         } else if (object instanceof Food) {
-            fillCircle(object.position(), Color.RED);
+            return Sprite.FOOD;
         } else if (object instanceof BonusFood) {
-            fillCircle(object.position(), Color.GOLD);
+            return Sprite.BONUS;
         } else if (object instanceof Portal) {
-            fillCircle(object.position(), Color.PURPLE);
+            return Sprite.PORTAL;
         }
+        throw new IllegalArgumentException("No sprite for " + object);
 
     }
 
     private void drawSnake(GameSession session) {
 
-        for (Position segment : session.snake().segments()) {
-            fillCell(segment, Color.GREEN);
+        List<Position> segments = session.snake().segments();
+
+        // From the tail to the head, so that the head is drawn on top.
+        for (int i = segments.size() - 1; i >= 0; i--) {
+            SegmentSprite segment = selector.select(segments, i,
+                    session.snake().direction(), session.board());
+            drawSprite(segment.sprite(), segments.get(i), segment.angle());
         }
 
-        fillCell(session.snake().head(), Color.LIGHTGREEN);
-
     }
 
-    private void fillCell(Position position, Color color) {
-        graphics.setFill(color);
-        graphics.fillRect(position.x() * cellSize + 1, position.y() * cellSize + 1,
-                cellSize - 2, cellSize - 2);
-    }
+    /** Draws a sprite in a cell, turned clockwise around the centre of the cell. */
+    private void drawSprite(Sprite sprite, Position cell, int angle) {
 
-    private void fillCircle(Position position, Color color) {
-        graphics.setFill(color);
-        graphics.fillOval(position.x() * cellSize + 2, position.y() * cellSize + 2,
-                cellSize - 4, cellSize - 4);
+        double half = cellSize / 2.0;
+
+        graphics.save();
+        graphics.translate(cell.x() * cellSize + half, cell.y() * cellSize + half);
+        graphics.rotate(angle);
+        graphics.drawImage(sprites.get(sprite), -half, -half, cellSize, cellSize);
+        graphics.restore();
+
     }
 
 }
