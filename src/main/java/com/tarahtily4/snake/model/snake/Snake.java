@@ -7,6 +7,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The snake: an ordered chain of cells with a movement direction.
@@ -22,6 +23,7 @@ public final class Snake {
     private Direction direction;
     private Direction lastMoveDirection;
     private int pendingGrowth;
+    private Position vacated;
 
     /**
      * Creates a straight snake: the head at {@code head} and the rest of the body behind it,
@@ -108,8 +110,9 @@ public final class Snake {
         body.addFirst(next);
         if (pendingGrowth > 0) {
             pendingGrowth--;
+            vacated = null;
         } else {
-            body.removeLast();
+            vacated = body.removeLast();
         }
 
         lastMoveDirection = direction;
@@ -129,6 +132,11 @@ public final class Snake {
 
         return body.contains(cell);
 
+    }
+
+    /** The cell the tail left during the last move; empty if the tail stayed where it was. */
+    public Optional<Position> vacated() {
+        return Optional.ofNullable(vacated);
     }
 
 }
