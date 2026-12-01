@@ -1,6 +1,6 @@
 name=Level 3
 direction=RIGHT
-portalScore=500
+portalScore=1500
 
 ..............................
 ..............................

@@ -1,6 +1,6 @@
 name=Level 2
 direction=RIGHT
-portalScore=500
+portalScore=2500
 
 ..............................
 ..............................

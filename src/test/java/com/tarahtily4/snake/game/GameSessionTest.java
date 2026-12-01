@@ -10,6 +10,7 @@ import com.tarahtily4.snake.model.geometry.Direction;
 import com.tarahtily4.snake.model.geometry.Position;
 import com.tarahtily4.snake.model.map.Board;
 import com.tarahtily4.snake.model.snake.Snake;
+import com.tarahtily4.snake.game.spawn.PortalSpawner;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -23,9 +24,13 @@ class GameSessionTest {
 
     // The head is at (5,5), the body goes to the left, the snake is heading right.
     private GameSession newSession(int length) {
+
         Snake snake = new Snake(new Position(5, 5), Direction.RIGHT, length);
+
         return new GameSession(board, snake, new PhasedScoringPolicy(),
-                new LinearSpeedPolicy(200, 60, 5), new FoodSpawner(new Random(1)));
+                new LinearSpeedPolicy(200, 60, 5), new FoodSpawner(new Random(1)),
+                new PortalSpawner(new Random(1)), 500);
+
     }
 
     @Test
