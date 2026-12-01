@@ -4,7 +4,9 @@ import com.tarahtily4.snake.game.GameRun;
 import com.tarahtily4.snake.game.GameSessionFactory;
 import com.tarahtily4.snake.level.LevelLoader;
 import com.tarahtily4.snake.model.map.Level;
+import com.tarahtily4.snake.ui.assets.Fonts;
 import com.tarahtily4.snake.ui.assets.SpriteStore;
+import com.tarahtily4.snake.ui.screen.Navigator;
 import com.tarahtily4.snake.ui.screen.PlayScreen;
 import com.tarahtily4.snake.ui.screen.ScreenManager;
 import javafx.application.Application;
@@ -28,6 +30,8 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) {
 
+        Fonts.load();
+
         List<Level> levels = new LevelLoader(START_LENGTH)
                 .loadAll("level1.txt", "level2.txt", "level3.txt");
 
@@ -36,6 +40,7 @@ public class Main extends Application {
         double height = levels.get(0).height() * CELL_SIZE + PlayScreen.HUD_HEIGHT;
 
         Scene scene = new Scene(new Pane(), width, height);
+        scene.getStylesheets().add(Main.class.getResource("/styles/main.css").toExternalForm());
         ScreenManager screens = new ScreenManager(scene);
         SpriteStore sprites = new SpriteStore(CELL_SIZE);
 
@@ -44,7 +49,8 @@ public class Main extends Application {
         stage.setResizable(false);
         stage.show();
 
-        screens.show(new PlayScreen(createRun(levels), sprites, CELL_SIZE));
+        Navigator navigator = new Navigator(screens, levels, this::createRun, sprites, CELL_SIZE);
+        navigator.showMenu();
 
     }
 

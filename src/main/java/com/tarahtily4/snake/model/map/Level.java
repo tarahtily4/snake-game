@@ -58,4 +58,9 @@ public record Level(String name,
 
     }
 
+    /** The same map where the portal never opens: the game goes on until the snake dies. */
+    public Level withoutPortal() {
+        return new Level(name, width, height, walls, snakeStart, startDirection, Integer.MAX_VALUE);
+    }
+
 }

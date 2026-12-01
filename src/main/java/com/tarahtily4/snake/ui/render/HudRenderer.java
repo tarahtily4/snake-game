@@ -1,45 +1,47 @@
 package com.tarahtily4.snake.ui.render;
 
+import com.tarahtily4.snake.game.GameRun;
 import com.tarahtily4.snake.game.GameSession;
 import com.tarahtily4.snake.game.GameStatus;
-import javafx.geometry.VPos;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.TextAlignment;
-import com.tarahtily4.snake.game.GameRun;
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.control.Label;
+import javafx.scene.layout.StackPane;
 
-/** Draws the information panel above the field: score, state of the game and time. */
+/** The information panel above the field: score, state of the game and time. */
 public final class HudRenderer {
 
-    private static final double PADDING = 8;
+    private final Label progress = new Label();
+    private final Label message = new Label();
+    private final Label time = new Label();
+    private final StackPane view = new StackPane(progress, message, time);
 
-    private final GraphicsContext graphics;
-    private final double width;
-    private final double height;
+    public HudRenderer(double width, double height) {
 
-    public HudRenderer(GraphicsContext graphics, double width, double height) {
-        this.graphics = graphics;
-        this.width = width;
-        this.height = height;
+        view.getStyleClass().add("hud");
+        view.setPrefSize(width, height);
+        view.setMinHeight(height);
+        view.setMaxHeight(height);
+
+        StackPane.setAlignment(progress, Pos.CENTER_LEFT);
+        StackPane.setAlignment(message, Pos.CENTER);
+        StackPane.setAlignment(time, Pos.CENTER_RIGHT);
+
+    }
+
+    /** The element to put into a screen. */
+    public Parent view() {
+        return view;
     }
 
     public void draw(GameRun run) {
 
         GameSession session = run.session();
 
-        graphics.setFill(Color.DARKSLATEGRAY);
-        graphics.fillRect(0, 0, width, height);
-
-        graphics.setFill(Color.WHITE);
-        graphics.setFont(Font.font(18));
-        graphics.setTextBaseline(VPos.CENTER);
-
-        String progress = "Level " + run.levelNumber() + "/" + run.levelCount()
-                + "   Score: " + run.totalScore();
-        drawText(progress, PADDING, TextAlignment.LEFT);
-        drawText(message(run), width / 2, TextAlignment.CENTER);
-        drawText(formatTime(session.clock().nowMs()), width - PADDING, TextAlignment.RIGHT);
+        progress.setText("Level " + run.levelNumber() + "/" + run.levelCount()
+                + "   Score: " + run.totalScore());
+        message.setText(message(run));
+        time.setText(formatTime(session.clock().nowMs()));
 
     }
 
@@ -48,11 +50,11 @@ public final class HudRenderer {
         GameSession session = run.session();
 
         if (session.status() == GameStatus.DEAD) {
-            return "Game over. Press R to restart";
+            return "Game over. R: restart, Esc: menu";
         }
 
         if (run.isWon()) {
-            return "You win! Press R to play again";
+            return "You win! R: again, Esc: menu";
         }
 
         if (session.status() == GameStatus.LEVEL_COMPLETE) {
@@ -61,11 +63,6 @@ public final class HudRenderer {
 
         return session.clock().isPaused() ? "Paused" : "";
 
-    }
-
-    private void drawText(String text, double x, TextAlignment alignment) {
-        graphics.setTextAlign(alignment);
-        graphics.fillText(text, x, height / 2);
     }
 
     /** Turns milliseconds into minutes and seconds, for example 65000 into "01:05". */

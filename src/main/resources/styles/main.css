@@ -1,0 +1,41 @@
+/* all interface */
+.root {
+    -fx-font-family: "BELMONT";
+}
+
+/* menu */
+.menu {
+    -fx-background-color: #163c4f;
+}
+
+.title {
+    -fx-font-family: "Wake Snake";
+    -fx-font-size: 72px;
+    -fx-text-fill: #a0b738;
+}
+
+/* buttons */
+.button {
+    -fx-background-color: #2d5c42;
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-background-radius: 6;
+    -fx-padding: 8 16 8 16;
+}
+
+.button:hover,
+.button:focused {
+    -fx-background-color: #a0b738;
+    -fx-text-fill: #163c4f;
+}
+
+/* hud */
+.hud {
+    -fx-background-color: #2f4f4f;
+    -fx-padding: 0 8 0 8;
+}
+
+.hud .label {
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+}

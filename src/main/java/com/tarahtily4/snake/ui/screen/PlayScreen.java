@@ -18,9 +18,11 @@ public final class PlayScreen implements Screen {
 
     private final VBox root;
     private final GameLoop loop;
+    private final Runnable onMenu;
 
-    public PlayScreen(GameRun run, SpriteStore sprites, int cellSize) {
+    public PlayScreen(GameRun run, SpriteStore sprites, int cellSize, Runnable onMenu) {
 
+        this.onMenu = onMenu;
         Board board = run.session().board();
         double width = board.width() * cellSize;
 
@@ -28,9 +30,9 @@ public final class PlayScreen implements Screen {
         Canvas fieldCanvas = new Canvas(width, board.height() * cellSize);
 
         BoardRenderer renderer = new BoardRenderer(fieldCanvas.getGraphicsContext2D(), cellSize, sprites);
-        HudRenderer hud = new HudRenderer(hudCanvas.getGraphicsContext2D(), width, HUD_HEIGHT);
+        HudRenderer hud = new HudRenderer(width, HUD_HEIGHT);
 
-        this.root = new VBox(hudCanvas, fieldCanvas);
+        this.root = new VBox(hud.view(), fieldCanvas);
         this.loop = new GameLoop(run, renderer, hud);
 
     }
@@ -42,7 +44,13 @@ public final class PlayScreen implements Screen {
 
     @Override
     public void handleKey(KeyCode key) {
-        loop.handleKey(key);
+
+        if (key == KeyCode.ESCAPE) {
+            onMenu.run();
+        } else {
+            loop.handleKey(key);
+        }
+
     }
 
     @Override
