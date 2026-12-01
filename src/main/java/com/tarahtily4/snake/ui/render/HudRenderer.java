@@ -37,6 +37,7 @@ public final class HudRenderer {
     public void draw(GameRun run) {
 
         GameSession session = run.session();
+        time.setText(formatTime(run.totalTimeMs()));
 
         progress.setText("Level " + run.levelNumber() + "/" + run.levelCount()
                 + "   Score: " + run.totalScore());
@@ -50,11 +51,11 @@ public final class HudRenderer {
         GameSession session = run.session();
 
         if (session.status() == GameStatus.DEAD) {
-            return "Game over. R: restart,   Esc: menu";
+            return "Game over. Press Enter";
         }
 
         if (run.isWon()) {
-            return "You win! R: again,   Esc: menu";
+            return "You win! Press Enter";
         }
 
         if (session.status() == GameStatus.LEVEL_COMPLETE) {
@@ -66,7 +67,7 @@ public final class HudRenderer {
     }
 
     /** Turns milliseconds into minutes and seconds, for example 65000 into "01:05". */
-    static String formatTime(long timeMs) {
+    public static String formatTime(long timeMs) {
         long totalSeconds = timeMs / 1000;
         return String.format("%02d:%02d", totalSeconds / 60, totalSeconds % 60);
     }

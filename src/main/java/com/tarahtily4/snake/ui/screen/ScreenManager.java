@@ -11,9 +11,18 @@ public final class ScreenManager {
     public ScreenManager(Scene scene) {
         this.scene = scene;
         scene.setOnKeyPressed(event -> {
-            if (current != null) {
-                current.handleKey(event.getCode());
+
+            Screen target = current;
+            if (target == null) {
+                return;
             }
+
+            target.handleKey(event.getCode());
+
+            if (current != target) {
+                event.consume();
+            }
+
         });
     }
 

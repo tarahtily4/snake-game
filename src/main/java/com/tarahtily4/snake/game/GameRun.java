@@ -16,6 +16,7 @@ public final class GameRun {
 
     private int levelIndex;
     private int previousScore;
+    private long previousTimeMs;
     private GameSession session;
     private final List<GameEventListener> listeners = new ArrayList<>();
 
@@ -67,6 +68,7 @@ public final class GameRun {
         }
 
         previousScore += session.score();
+        previousTimeMs += session.clock().nowMs();
         levelIndex++;
         startLevel();
 
@@ -79,6 +81,7 @@ public final class GameRun {
 
         levelIndex = 0;
         previousScore = 0;
+        previousTimeMs = 0;
         startLevel();
 
     }
@@ -93,6 +96,16 @@ public final class GameRun {
     private void startLevel() {
         session = sessionFactory.apply(levels.get(levelIndex));
         listeners.forEach(session::addListener);
+    }
+
+    /** Playing time of the finished levels and the current one. */
+    public long totalTimeMs() {
+        return previousTimeMs + session.clock().nowMs();
+    }
+
+    /** True when nothing is left to play: the snake died or the last level is completed. */
+    public boolean isOver() {
+        return session.status() == GameStatus.DEAD || isWon();
     }
 
 }

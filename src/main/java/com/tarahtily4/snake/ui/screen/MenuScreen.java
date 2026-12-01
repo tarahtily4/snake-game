@@ -14,7 +14,6 @@ import java.util.function.Consumer;
 /** The first screen: the player chooses the campaign or one map for free play. */
 public final class MenuScreen implements Screen {
 
-    private static final double BUTTON_WIDTH = 260;
     private static final double SPACING = 12;
 
     private final VBox root = new VBox(SPACING);
@@ -39,11 +38,7 @@ public final class MenuScreen implements Screen {
 
     private Button addButton(String text, Runnable action) {
 
-        Button button = new Button(text);
-        button.setPrefWidth(BUTTON_WIDTH);
-        button.setOnAction(event -> action.run());
-        button.defaultButtonProperty().bind(button.focusedProperty());
-
+        Button button = ScreenButtons.create(text, action);
         root.getChildren().add(button);
 
         return button;

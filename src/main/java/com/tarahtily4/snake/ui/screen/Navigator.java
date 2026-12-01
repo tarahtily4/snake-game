@@ -41,8 +41,15 @@ public final class Navigator {
     }
 
     private void play(List<Level> chosen) {
+
         GameRun run = runFactory.apply(chosen);
-        screens.show(new PlayScreen(run, sprites, cellSize, this::showMenu));
+        screens.show(new PlayScreen(run, sprites, cellSize, this::showMenu,
+                () -> showResults(run, () -> play(chosen))));
+
+    }
+
+    private void showResults(GameRun run, Runnable onPlayAgain) {
+        screens.show(new ResultsScreen(run, onPlayAgain, this::showMenu));
     }
 
 }

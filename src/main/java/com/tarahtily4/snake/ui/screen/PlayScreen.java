@@ -19,14 +19,18 @@ public final class PlayScreen implements Screen {
     private final VBox root;
     private final GameLoop loop;
     private final Runnable onMenu;
+    private final GameRun run;
+    private final Runnable onResults;
 
-    public PlayScreen(GameRun run, SpriteStore sprites, int cellSize, Runnable onMenu) {
+    public PlayScreen(GameRun run, SpriteStore sprites, int cellSize,
+                      Runnable onMenu, Runnable onResults) {
 
+        this.run = run;
         this.onMenu = onMenu;
+        this.onResults = onResults;
         Board board = run.session().board();
         double width = board.width() * cellSize;
 
-        Canvas hudCanvas = new Canvas(width, HUD_HEIGHT);
         Canvas fieldCanvas = new Canvas(width, board.height() * cellSize);
 
         BoardRenderer renderer = new BoardRenderer(fieldCanvas.getGraphicsContext2D(), cellSize, sprites);
@@ -47,6 +51,8 @@ public final class PlayScreen implements Screen {
 
         if (key == KeyCode.ESCAPE) {
             onMenu.run();
+        } else if (key == KeyCode.ENTER && run.isOver()) {
+            onResults.run();
         } else {
             loop.handleKey(key);
         }

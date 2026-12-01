@@ -39,3 +39,14 @@
     -fx-text-fill: white;
     -fx-font-size: 24px;
 }
+
+/* results */
+.result-title {
+    -fx-font-size: 56px;
+    -fx-text-fill: #a0b738;
+}
+
+.result-line {
+    -fx-font-size: 28px;
+    -fx-text-fill: white;
+}
