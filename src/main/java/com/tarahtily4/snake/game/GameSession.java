@@ -14,6 +14,10 @@ import com.tarahtily4.snake.model.snake.Snake;
 import com.tarahtily4.snake.game.spawn.FoodSpawner;
 import com.tarahtily4.snake.model.entity.Food;
 import com.tarahtily4.snake.game.spawn.PortalSpawner;
+import com.tarahtily4.snake.game.event.GameEvent;
+import com.tarahtily4.snake.game.event.GameEventListener;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.util.Objects;
 
@@ -33,6 +37,7 @@ public final class GameSession {
     private final PortalSpawner portalSpawner;
     private final int portalScore;
     private boolean portalOpen;
+    private final List<GameEventListener> listeners = new ArrayList<>();
 
     public GameSession(Board board, Snake snake, ScoringPolicy scoring, SpeedPolicy speed,
                        FoodSpawner spawner, PortalSpawner portalSpawner, int portalScore) {
@@ -68,9 +73,10 @@ public final class GameSession {
     }
 
     /** A key press. It takes effect on one of the next ticks. Ignored while paused or after the end. */
+    /** A key press. It takes effect on one of the next ticks. Ignored while paused or after the end. */
     public void turn(Direction direction) {
 
-        if (status != GameStatus.RUNNING || clock.isPaused()) {
+        if (!isActive()) {
             return;
         }
 
@@ -81,40 +87,23 @@ public final class GameSession {
     /** One step of the game. Does nothing while paused or after the end. */
     public void tick() {
 
-        if (status != GameStatus.RUNNING || clock.isPaused()) {
+        if (!isActive()) {
             return;
         }
 
-        Direction turn = input.poll();
-        if (turn != null) {
-            snake.turn(turn);
-        }
+        applyInput();
 
         Position next = board.resolve(snake.nextHead());
         GameObject target = board.getObjectAt(next);
 
-        if (target instanceof Wall || snake.collidesWithBody(next)) {
-            status = GameStatus.DEAD;
+        if (isDeadly(next, target)) {
+            die();
             return;
         }
 
-        if (target instanceof Pickup pickup) {
-            eat(pickup);
-        }
-
-        snake.move(next);
-
-        if (target instanceof Food) {
-            spawner.spawnFood(board, snake.segments(), clock.nowMs());
-        }
-
-        if (!portalOpen && score >= portalScore) {
-            portalOpen = portalSpawner.spawnPortal(board, snake.segments());
-        }
-
-        if (target instanceof Portal) {
-            status = GameStatus.LEVEL_COMPLETE;
-        }
+        moveTo(next, target);
+        openPortalIfReady();
+        completeLevelIfPortal(target);
 
     }
 
@@ -129,7 +118,76 @@ public final class GameSession {
         snake.grow(reward.growth());
         foodEaten++;
         board.remove(pickup.position());
+        publish(new GameEvent.FoodEaten(reward.points(), reward.growth()));
 
+    }
+
+    /** From now on the listener is told about everything that happens in this game. */
+    public void addListener(GameEventListener listener) {
+        listeners.add(Objects.requireNonNull(listener, "listener must not be null"));
+    }
+
+    /** True while the game goes on: not paused and not over. */
+    private boolean isActive() {
+        return status == GameStatus.RUNNING && !clock.isPaused();
+    }
+
+    private void applyInput() {
+        Direction turn = input.poll();
+        if (turn != null) {
+            snake.turn(turn);
+        }
+    }
+
+    private boolean isDeadly(Position cell, GameObject target) {
+        return target instanceof Wall || snake.collidesWithBody(cell);
+    }
+
+    private void die() {
+        status = GameStatus.DEAD;
+        publish(new GameEvent.SnakeDied());
+    }
+
+    /** Moves the head into the cell and eats what lies there. */
+    private void moveTo(Position next, GameObject target) {
+
+        // Eating goes first: otherwise the growth would come one move late.
+        if (target instanceof Pickup pickup) {
+            eat(pickup);
+        }
+
+        snake.move(next);
+
+        if (target instanceof Food) {
+            spawner.spawnFood(board, snake.segments(), clock.nowMs());
+        }
+
+    }
+
+    private void openPortalIfReady() {
+
+        if (portalOpen || score < portalScore) {
+            return;
+        }
+
+        portalOpen = portalSpawner.spawnPortal(board, snake.segments());
+        if (portalOpen) {
+            publish(new GameEvent.PortalOpened());
+        }
+
+    }
+
+    private void completeLevelIfPortal(GameObject target) {
+        if (target instanceof Portal) {
+            status = GameStatus.LEVEL_COMPLETE;
+            publish(new GameEvent.LevelCompleted());
+        }
+    }
+
+    private void publish(GameEvent event) {
+        for (GameEventListener listener : listeners) {
+            listener.onEvent(event);
+        }
     }
 
 }

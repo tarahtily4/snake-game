@@ -5,6 +5,8 @@ import com.tarahtily4.snake.model.map.Level;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import com.tarahtily4.snake.game.event.GameEventListener;
+import java.util.ArrayList;
 
 /** A whole playthrough: the levels one after another and the score collected on them. */
 public final class GameRun {
@@ -15,6 +17,7 @@ public final class GameRun {
     private int levelIndex;
     private int previousScore;
     private GameSession session;
+    private final List<GameEventListener> listeners = new ArrayList<>();
 
     public GameRun(List<Level> levels, Function<Level, GameSession> sessionFactory) {
 
@@ -65,7 +68,7 @@ public final class GameRun {
 
         previousScore += session.score();
         levelIndex++;
-        session = sessionFactory.apply(levels.get(levelIndex));
+        startLevel();
 
         return true;
 
@@ -73,9 +76,23 @@ public final class GameRun {
 
     /** Starts again from the first level with no points. */
     public void restart() {
+
         levelIndex = 0;
         previousScore = 0;
-        session = sessionFactory.apply(levels.get(0));
+        startLevel();
+
+    }
+
+    /** The listener is told about the events of the current level and all the next ones. */
+    public void addListener(GameEventListener listener) {
+        session.addListener(listener);
+        listeners.add(listener);
+    }
+
+    /** Creates a game on the current level and subscribes the listeners to it. */
+    private void startLevel() {
+        session = sessionFactory.apply(levels.get(levelIndex));
+        listeners.forEach(session::addListener);
     }
 
 }

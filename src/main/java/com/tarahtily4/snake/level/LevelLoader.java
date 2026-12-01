@@ -9,11 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /** Reads levels from text files and rejects the broken ones. */
 public final class LevelLoader {
@@ -147,6 +143,13 @@ public final class LevelLoader {
 
         }
 
+    }
+
+    /** Loads several files from resources/levels, keeping their order. */
+    public List<Level> loadAll(String... fileNames) {
+        return Arrays.stream(fileNames)
+                .map(this::load)
+                .toList();
     }
 
 }
