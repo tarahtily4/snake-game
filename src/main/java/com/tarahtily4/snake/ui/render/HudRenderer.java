@@ -50,11 +50,11 @@ public final class HudRenderer {
         GameSession session = run.session();
 
         if (session.status() == GameStatus.DEAD) {
-            return "Game over. R: restart, Esc: menu";
+            return "Game over. R: restart,   Esc: menu";
         }
 
         if (run.isWon()) {
-            return "You win! R: again, Esc: menu";
+            return "You win! R: again,   Esc: menu";
         }
 
         if (session.status() == GameStatus.LEVEL_COMPLETE) {

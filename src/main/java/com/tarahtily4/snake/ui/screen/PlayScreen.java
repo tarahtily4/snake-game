@@ -14,7 +14,7 @@ import javafx.scene.layout.VBox;
 /** The screen where the game is played: the information panel and the field under it. */
 public final class PlayScreen implements Screen {
 
-    public static final int HUD_HEIGHT = 32;
+    public static final int HUD_HEIGHT = 40;
 
     private final VBox root;
     private final GameLoop loop;
