@@ -1,8 +1,12 @@
 package com.tarahtily4.snake.ui.screen;
 
 import com.tarahtily4.snake.game.GameRun;
+import com.tarahtily4.snake.game.mode.CampaignMode;
+import com.tarahtily4.snake.game.mode.EndlessMode;
+import com.tarahtily4.snake.game.mode.GameMode;
 import com.tarahtily4.snake.model.map.Level;
 import com.tarahtily4.snake.ui.assets.SpriteStore;
+import javafx.application.Platform;
 
 import java.util.List;
 import java.util.function.Function;
@@ -29,23 +33,22 @@ public final class Navigator {
     }
 
     public void showMenu() {
-        screens.show(new MenuScreen(levels, this::startCampaign, this::startFreePlay));
+        screens.show(new MenuScreen(
+                () -> play(new CampaignMode(levels)),
+                this::showLevelSelect,
+                Platform::exit));
     }
 
-    private void startCampaign() {
-        play(levels);
+    private void showLevelSelect() {
+        screens.show(new LevelSelectScreen(levels, sprites,
+                level -> play(new EndlessMode(level)),
+                this::showMenu));
     }
 
-    private void startFreePlay(Level level) {
-        play(List.of(level.withoutPortal()));
-    }
-
-    private void play(List<Level> chosen) {
-
-        GameRun run = runFactory.apply(chosen);
+    private void play(GameMode mode) {
+        GameRun run = runFactory.apply(mode.levels());
         screens.show(new PlayScreen(run, sprites, cellSize, this::showMenu,
-                () -> showResults(run, () -> play(chosen))));
-
+                () -> showResults(run, () -> play(mode))));
     }
 
     private void showResults(GameRun run, Runnable onPlayAgain) {

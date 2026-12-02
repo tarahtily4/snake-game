@@ -1,6 +1,5 @@
 package com.tarahtily4.snake.ui.screen;
 
-import com.tarahtily4.snake.model.map.Level;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -8,10 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 
-import java.util.List;
-import java.util.function.Consumer;
-
-/** The first screen: the player chooses the campaign or one map for free play. */
+/** The main screen: the name of the game and the main choices. */
 public final class MenuScreen implements Screen {
 
     private static final double SPACING = 12;
@@ -19,29 +15,23 @@ public final class MenuScreen implements Screen {
     private final VBox root = new VBox(SPACING);
     private final Button campaign;
 
-    public MenuScreen(List<Level> levels, Runnable onCampaign, Consumer<Level> onFreePlay) {
+    public MenuScreen(Runnable onCampaign, Runnable onEndless, Runnable onExit) {
 
         root.setAlignment(Pos.CENTER);
         root.getStyleClass().add("menu");
 
         Label title = new Label("SNAKE");
         title.getStyleClass().add("title");
-        root.getChildren().add(title);
 
-        campaign = addButton("Campaign", onCampaign);
+        campaign = ScreenButtons.create("Campaign", onCampaign);
+        Button endless = ScreenButtons.create("Endless", onEndless);
 
-        for (Level level : levels) {
-            addButton("Free play: " + level.name(), () -> onFreePlay.accept(level));
-        }
+        Button records = ScreenButtons.create("Records", () -> { });
+        records.setDisable(true);   // until the records screen is made
 
-    }
+        Button exit = ScreenButtons.create("Exit", onExit);
 
-    private Button addButton(String text, Runnable action) {
-
-        Button button = ScreenButtons.create(text, action);
-        root.getChildren().add(button);
-
-        return button;
+        root.getChildren().addAll(title, campaign, endless, records, exit);
 
     }
 

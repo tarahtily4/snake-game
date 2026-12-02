@@ -50,3 +50,10 @@
     -fx-font-size: 28px;
     -fx-text-fill: white;
 }
+
+/* level preview */
+.preview {
+    -fx-border-color: #a0b738;
+    -fx-border-width: 3;
+    -fx-padding: 3;
+}
